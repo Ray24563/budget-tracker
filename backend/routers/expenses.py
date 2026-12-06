@@ -7,6 +7,7 @@ from models import Expense, Income, Transfer
 from schemas import ExpenseCreate, ExpenseResponse
 import pytz
 from datetime import datetime
+from balance import get_savings_balance_cents, to_cents
 
 PHT = pytz.timezone("Asia/Manila")
 
@@ -46,40 +47,14 @@ def get_monthly_expenses(year: int, db: Session = Depends(get_db)):
 @router.post("/expenses", response_model=ExpenseResponse)
 def add_expense(request: ExpenseCreate, db: Session = Depends(get_db)):
 
-    # Total income for this savings
-    income_records = db.query(Income)\
-                       .filter(Income.savings == request.savings)\
-                       .all()
-    total_income = round(sum(record.amount for record in income_records),2)
-
-    # Total expenses for this savings
-    expense_records = db.query(Expense)\
-                        .filter(Expense.savings == request.savings)\
-                        .all()
-    total_expenses = round(sum(record.amount for record in expense_records),2)
-
-    outgoing = db.query(Transfer)\
-                 .filter(Transfer.from_savings == request.savings)\
-                 .all()
-    total_outgoing = round(sum(r.amount for r in outgoing),2)
-
-    incoming = db.query(Transfer)\
-                 .filter(Transfer.to_savings == request.savings)\
-                 .all()
-    total_incoming = round(sum(r.amount for r in incoming),2)
-
-    current_balance = (
-        total_income
-        - total_expenses
-        - total_outgoing
-        + total_incoming
-    )
+    # Balance in whole cents (same calculation the dashboard uses)
+    balance_cents = get_savings_balance_cents(db, request.savings)
 
     # Check if balance is sufficient
-    if round(request.amount,2) > current_balance:
+    if to_cents(request.amount) > balance_cents:
         raise HTTPException(
             status_code=400,
-            detail=f"Insufficient balance. Current balance for {request.savings} is ₱{current_balance:,.2f}"
+            detail=f"Insufficient balance. Current balance for {request.savings} is ₱{balance_cents / 100:,.2f}"
         )
 
     # Save the expense
@@ -89,7 +64,7 @@ def add_expense(request: ExpenseCreate, db: Session = Depends(get_db)):
         category=request.category,
         source=request.source,
         savings=request.savings,
-        amount=request.amount
+        amount=round(request.amount, 2)
     )
 
     db.add(new_expense)

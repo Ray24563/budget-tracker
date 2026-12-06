@@ -2,13 +2,14 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import extract
 from database import get_db
-from models import Income, Expense, Transfer
+from models import Income, Expense
 from schemas import SummaryResponse, SavingsBalance
 from datetime import datetime
+from balance import get_savings_balance_cents
 
 router = APIRouter()
 
-# The six savings options
+# Savings options (keep in sync with savings.js)
 SAVINGS_OPTIONS = [
     "Main Wallet",
     "Secondary Wallet",
@@ -26,7 +27,7 @@ def get_summary(db: Session = Depends(get_db)):
     savings_breakdown = []
     overall_total_income = 0
     overall_total_expenses = 0
-    overall_balance = 0
+    overall_balance_cents = 0
 
     for savings in SAVINGS_OPTIONS:
 
@@ -34,45 +35,33 @@ def get_summary(db: Session = Depends(get_db)):
         income_records = db.query(Income)\
                            .filter(Income.savings == savings)\
                            .all()
-        total_income = round(sum(r.amount for r in income_records),2)
+        total_income = round(sum(r.amount for r in income_records), 2)
 
         # Total expenses
         expense_records = db.query(Expense)\
                             .filter(Expense.savings == savings)\
                             .all()
-        total_expenses = round(sum(r.amount for r in expense_records),2)
+        total_expenses = round(sum(r.amount for r in expense_records), 2)
 
-        # Outgoing transfers (deduct from balance)
-        outgoing = db.query(Transfer)\
-                     .filter(Transfer.from_savings == savings)\
-                     .all()
-        total_outgoing = round(sum(r.amount for r in outgoing),2)
-
-        # Incoming transfers (add to balance)
-        incoming = db.query(Transfer)\
-                     .filter(Transfer.to_savings == savings)\
-                     .all()
-        total_incoming = round(sum(r.amount for r in incoming),2)
-
-        # Final balance
-        balance = round((total_income - total_expenses - total_outgoing + total_incoming),2)
+        # Final balance in whole cents (income - expenses - transfers out + transfers in)
+        balance_cents = get_savings_balance_cents(db, savings)
 
         savings_breakdown.append(SavingsBalance(
             savings=savings,
             total_income=total_income,
             total_expenses=total_expenses,
-            balance=balance,
+            balance=balance_cents / 100,
         ))
 
         overall_total_income += total_income
         overall_total_expenses += total_expenses
-        overall_balance += balance
+        overall_balance_cents += balance_cents
 
     return SummaryResponse(
         savings_breakdown=savings_breakdown,
-        overall_total_income=overall_total_income,
-        overall_total_expenses=overall_total_expenses,
-        overall_balance=overall_balance
+        overall_total_income=round(overall_total_income, 2),
+        overall_total_expenses=round(overall_total_expenses, 2),
+        overall_balance=overall_balance_cents / 100
     )
 
 @router.get("/summary/monthly")

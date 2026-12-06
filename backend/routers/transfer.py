@@ -2,9 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from typing import List
+from datetime import datetime
+import pytz
 from database import get_db
-from models import Transfer, Income, Expense
+from models import Transfer
 from schemas import TransferCreate, TransferResponse
+from balance import get_savings_balance_cents, to_cents
+
+PHT = pytz.timezone("Asia/Manila")
 
 router = APIRouter()
 
@@ -18,44 +23,23 @@ def transfer_money(request: TransferCreate, db: Session = Depends(get_db)):
             detail="Cannot transfer to the same savings."
         )
 
-    # Calculate current balance of source savings
-    income_records = db.query(Income)\
-                       .filter(Income.savings == request.from_savings)\
-                       .all()
-    total_income = round(sum(r.amount for r in income_records),2)
+    # Balance of the source savings in whole cents
+    balance_cents = get_savings_balance_cents(db, request.from_savings)
 
-    expense_records = db.query(Expense)\
-                        .filter(Expense.savings == request.from_savings)\
-                        .all()
-    total_expenses = round(sum(r.amount for r in expense_records),2)
-
-    # Also account for previous outgoing transfers
-    outgoing = db.query(Transfer)\
-                 .filter(Transfer.from_savings == request.from_savings)\
-                 .all()
-    total_outgoing = round(sum(r.amount for r in outgoing),2)
-
-    # Also account for previous incoming transfers
-    incoming = db.query(Transfer)\
-                 .filter(Transfer.to_savings == request.from_savings)\
-                 .all()
-    total_incoming = round(sum(r.amount for r in incoming),2)
-
-    current_balance = total_income - total_expenses - total_outgoing + total_incoming
-
-    # Step 3: Check if balance is sufficient
-    if round(request.amount, 2) > current_balance:
+    # Check if balance is sufficient
+    if to_cents(request.amount) > balance_cents:
         raise HTTPException(
             status_code=400,
-            detail=f"Insufficient balance. Current balance for {request.from_savings} is ₱{current_balance:,.2f}"
+            detail=f"Insufficient balance. Current balance for {request.from_savings} is ₱{balance_cents / 100:,.2f}"
         )
 
     # Record the transfer
     new_transfer = Transfer(
         date=request.date,
+        time=datetime.now(PHT).time(),
         from_savings=request.from_savings,
         to_savings=request.to_savings,
-        amount=request.amount,
+        amount=round(request.amount, 2),
         description=request.description
     )
 

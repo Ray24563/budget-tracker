@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import desc, extract
 from typing import List
 from database import get_db
-from models import Income
+from models import Income, Transfer
 from schemas import IncomeCreate, IncomeResponse
 import pytz
 from datetime import datetime
@@ -173,3 +173,60 @@ def get_interest_by_year(year: int, db: Session = Depends(get_db)):
     result.sort(key=lambda x: x["total_year"], reverse=True)
 
     return result
+
+@router.get("/income/salary/total/{year}")
+def get_salary_total_by_year(year: int, db: Session = Depends(get_db)):
+
+    salary_records = db.query(Income).filter(
+        Income.source == "Salary",
+        extract("year", Income.date) == year
+    ).all()
+
+    total = round(sum(r.amount for r in salary_records), 2)
+    count = len(salary_records)
+
+    return {
+        "year": year,
+        "total": total,
+        "count": count
+    }
+
+@router.get("/income/salary/distribution/{year}")
+def get_salary_distribution_by_year(year: int, db: Session = Depends(get_db)):
+
+    # Get all transfers OUT from BDO for the given year
+    transfers = db.query(Transfer).filter(
+        Transfer.from_savings == "BDO",
+        extract("year", Transfer.date) == year
+    ).all()
+
+    # Group by destination savings
+    distribution = {}
+    for transfer in transfers:
+        destination = transfer.to_savings
+        distribution[destination] = round(
+            distribution.get(destination, 0) + transfer.amount, 2
+        )
+
+    # Sort by total descending
+    sorted_distribution = sorted(
+        distribution.items(),
+        key=lambda x: x[1],
+        reverse=True
+    )
+
+    # Overall total
+    overall_total = round(sum(distribution.values()), 2)
+
+    return {
+        "year": year,
+        "from_savings": "BDO",
+        "overall_total": overall_total,
+        "distribution": [
+            {
+                "savings": item[0],
+                "total": item[1]
+            }
+            for item in sorted_distribution
+        ]
+    }
