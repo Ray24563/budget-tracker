@@ -34,28 +34,28 @@ def get_summary(db: Session = Depends(get_db)):
         income_records = db.query(Income)\
                            .filter(Income.savings == savings)\
                            .all()
-        total_income = sum(r.amount for r in income_records)
+        total_income = round(sum(r.amount for r in income_records),2)
 
         # Total expenses
         expense_records = db.query(Expense)\
                             .filter(Expense.savings == savings)\
                             .all()
-        total_expenses = sum(r.amount for r in expense_records)
+        total_expenses = round(sum(r.amount for r in expense_records),2)
 
         # Outgoing transfers (deduct from balance)
         outgoing = db.query(Transfer)\
                      .filter(Transfer.from_savings == savings)\
                      .all()
-        total_outgoing = sum(r.amount for r in outgoing)
+        total_outgoing = round(sum(r.amount for r in outgoing),2)
 
         # Incoming transfers (add to balance)
         incoming = db.query(Transfer)\
                      .filter(Transfer.to_savings == savings)\
                      .all()
-        total_incoming = sum(r.amount for r in incoming)
+        total_incoming = round(sum(r.amount for r in incoming),2)
 
         # Final balance
-        balance = (total_income - total_expenses - total_outgoing + total_incoming)
+        balance = round((total_income - total_expenses - total_outgoing + total_incoming),2)
 
         savings_breakdown.append(SavingsBalance(
             savings=savings,
