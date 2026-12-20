@@ -71,3 +71,26 @@ export const getInterestByYear = async (year) => {
   if (!response.ok) throw new Error(response.status);
   return response.json();
 };
+
+export const getSalaryTotalByYear = async (year) => {
+  const response = await fetch(`${API_URL}/income/salary/total/${year}`, {
+    headers: {
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+    }
+  });
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+};
+
+export const getSalaryDistributionByYear = async (year) => {
+  const response = await fetch(
+    `${API_URL}/income/salary/distribution/${year}`,
+    {
+      headers: {
+        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      }
+    }
+  );
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+};

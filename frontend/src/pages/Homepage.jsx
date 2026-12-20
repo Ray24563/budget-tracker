@@ -1,6 +1,6 @@
 import Logo from '../assets/images/logo.png'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {faCreditCard, faRightFromBracket, faArrowRightArrowLeft, faClipboardList, faChartLine, faArrowTrendUp, faArrowTrendDown, faWallet, faM, faCircleQuestion, faListCheck, faListOl, faArrowRotateLeft, faBuildingColumns, faMoneyBill} from '@fortawesome/free-solid-svg-icons'
+import {faCreditCard, faRightFromBracket, faArrowRightArrowLeft, faClipboardList, faChartLine, faArrowTrendUp, faArrowTrendDown, faWallet, faM, faCircleQuestion, faListCheck, faListOl, faArrowRotateLeft, faBuildingColumns, faMoneyBill, faQuestionCircle} from '@fortawesome/free-solid-svg-icons'
 import FadeIn from '../components/FadeIn'
 import DayTime from '../components/DayTime.jsx'
 import { useState, useEffect, useCallback } from 'react'
@@ -237,78 +237,128 @@ function Homepage ({handleLogout}){
         </div>
         <section className='grid grid-cols-1 lg:grid-cols-4 gap-y-5 lg:gap-y-5 gap-x-0 lg:gap-x-3 mb-20'>
 
-          <div 
-            className='savings-bg-color border-l-5 border-l-[#c084fc] rounded-lg px-7 sm:px-10 py-5 text-[#6b5f8a] cursor-pointer'
-            onClick={() => (setModalType("Wallet"), setSelectedAmount(option1.balance + option2.balance))}
-          >
-            <h1 className='#a78bca mb-5'><FontAwesomeIcon icon={faWallet} className='me-3 text-[#c084fc]'/>Wallet</h1>
+            <div 
+              className='group relative overflow-hidden savings-bg-color border-l-5 border-l-[#c084fc] rounded-lg px-7 sm:px-10 py-5 text-[#6b5f8a] cursor-pointer'
+              onClick={() => (setModalType("Wallet"), setSelectedAmount(option1.balance + option2.balance))}
+            >
+            <div className='absolute inset-0 bg-[#c084fc] -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-in-out z-0' />
 
-            <div>
-              <div className='flex justify-between'>
-                <p className='syne-heading mt-0.5 sm:mt-0'>Main</p>
-                <p className='text-[#c4b8e0] font-bold text-lg sm:text-xl'>₱ {option1?.balance.toLocaleString() ?? 0}</p>
-              </div>
-              <hr className='mt-3 mb-3'/>
-              <div className='flex justify-between'>
-                <p className='syne-heading mt-0.5 sm:mt-0'>Secondary</p>
-                <p className='text-[#c4b8e0] font-bold text-lg sm:text-xl'>₱ {option2?.balance.toLocaleString() ?? 0}</p>
+            <div className='relative z-10'>
+              <h1 className='text-[#a78bca] group-hover:text-white mb-5 transition-colors duration-300'>
+                <FontAwesomeIcon icon={faWallet} className='me-3 text-[#c084fc] group-hover:text-white transition-colors duration-300' />
+                Wallet
+              </h1>
+
+              <div>
+                <div className='flex justify-between'>
+                  <p className='syne-heading group-hover:text-white mt-0.5 sm:mt-0'>Main Wallet</p>
+                  <p className='text-[#c4b8e0] group-hover:text-white font-bold text-lg sm:text-xl'>₱ {option1?.balance.toLocaleString() ?? 0}</p>
+                </div>
+                <hr className='mt-3 mb-3 group-hover:text-white'/>
+                <div className='flex justify-between group-hover:text-white'>
+                  <p className='syne-heading mt-0.5 sm:mt-0'>Secondary</p>
+                  <p className='text-[#c4b8e0] group-hover:text-white font-bold text-lg sm:text-xl'>₱ {option2?.balance.toLocaleString() ?? 0}</p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div 
-            className='savings-bg-color border-l-5 border-l-[#00D3B8] rounded-lg px-7 sm:px-10 py-5 text-[#6b5f8a] cursor-pointer'
+           <div 
+            className='group relative overflow-hidden savings-bg-color border-l-5 border-l-[#00D3B8] rounded-lg px-7 sm:px-10 pt-5 pb-16 sm:py-5 sm:pb-0 text-[#6b5f8a] cursor-pointer'
             onClick={() => (setModalType("Maya"), setSelectedAmount(option3.balance + option4.balance))}
           >
-            <h1 className='#a78bca mb-5'><FontAwesomeIcon icon={faM} className='me-3 text-[#00D3B8]'/>Maya</h1>
+            <div className='absolute inset-0 bg-[#00D3B8] -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-in-out z-0' />
 
-            <div>
-              <div className='flex justify-between'>
-                <p className='syne-heading mt-0.5 sm:mt-0'>Wallet</p>
-                <p className='text-[#c4b8e0] font-bold text-lg sm:text-xl'>₱ {option3?.balance.toLocaleString() ?? 0}</p>
-              </div>
-              <hr className='mt-3 mb-3'/>
-              <div className='flex justify-between'>
-                <p className='syne-heading mt-0.5 sm:mt-0'>Savings</p>
-                <p className='text-[#c4b8e0] font-bold text-lg sm:text-xl'>₱ {option4?.balance.toLocaleString() ?? 0}</p>
+            <div className='relative z-10'>
+              <h1 className='text-[#a78bca] group-hover:text-white mb-3 transition-colors duration-300'>
+                <FontAwesomeIcon icon={faM} className='me-3 text-[#00D3B8] group-hover:text-white transition-colors duration-300' />
+                Maya
+              </h1>
+
+              <div>
+                <div className='flex justify-between'>
+                  <p className='syne-heading group-hover:text-white mt-0.5 sm:mt-0'>Wallet</p>
+                  <p className='text-[#c4b8e0] group-hover:text-white font-bold text-lg sm:text-xl'>₱ {option3?.balance.toLocaleString() ?? 0}</p>
+                </div>
+                <hr className='mt-3 mb-3 group-hover:text-white'/>
+                <div className='flex justify-between group-hover:text-white'>
+                  <p className='syne-heading mt-0.5 sm:mt-0'>Savings</p>
+                  <p className='text-[#c4b8e0] group-hover:text-white font-bold text-lg sm:text-xl'>₱ {option4?.balance.toLocaleString() ?? 0}</p>
+                </div>
               </div>
             </div>
           </div>
 
           <div 
-            className='savings-bg-color border-l-5 border-l-[#B11116] rounded-lg px-7 sm:px-10 pt-5 pb-16 sm:py-5 sm:pb-0 text-[#6b5f8a] cursor-pointer'
+            className='group relative overflow-hidden savings-bg-color border-l-5 border-l-[#B11116] rounded-lg px-7 sm:px-10 pt-5 pb-16 sm:py-5 sm:pb-0 text-[#6b5f8a] cursor-pointer'
             onClick={() => (setModalType("BPI"), setSelectedAmount(option5.balance))}
           >
-            <h1 className='#a78bca mb-3'><FontAwesomeIcon icon={faCreditCard} className='me-3 text-[#B11116]'/>BPI</h1>
+            <div className='absolute inset-0 bg-[#B11116] -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-in-out z-0' />
 
-            <h1 className='text-[#c4b8e0] font-bold text-xl'>₱ {option5?.balance.toLocaleString() ?? 0}</h1>
+            <div className='relative z-10'>
+              <h1 className='text-[#a78bca] group-hover:text-white mb-3 transition-colors duration-300'>
+                <FontAwesomeIcon icon={faCreditCard} className='me-3 text-[#B11116] group-hover:text-white transition-colors duration-300' />
+                BPI
+              </h1>
+
+              <h1 className='text-[#c4b8e0] group-hover:text-white font-bold text-xl transition-colors duration-300'>
+                ₱ {option5?.balance.toLocaleString() ?? 0}
+              </h1>
+            </div>
           </div>
 
           <div 
-            className='savings-bg-color border-l-5 border-l-[#0A3D8F] rounded-lg px-7 sm:px-10 pt-5 pb-16 sm:py-5 sm:pb-0 text-[#6b5f8a] cursor-pointer'
+            className='group relative overflow-hidden savings-bg-color border-l-5 border-l-[#0A3D8F] rounded-lg px-7 sm:px-10 pt-5 pb-16 sm:py-5 sm:pb-0 text-[#6b5f8a] cursor-pointer'
             onClick={() => (setModalType("BDO"), setSelectedAmount(option6.balance))}
           >
-            <h1 className='#a78bca mb-3'><FontAwesomeIcon icon={faCreditCard} className='me-3 text-[#0A3D8F]'/>BDO</h1>
+            <div className='absolute inset-0 bg-[#0A3D8F] -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-in-out z-0' />
 
-            <h1 className='text-[#c4b8e0] font-bold text-xl'>₱ {option6?.balance.toLocaleString() ?? 0}</h1>
+            <div className='relative z-10'>
+              <h1 className='text-[#a78bca] group-hover:text-white mb-3 transition-colors duration-300'>
+                <FontAwesomeIcon icon={faCreditCard} className='me-3 text-[#0A3D8F] group-hover:text-white transition-colors duration-300' />
+                BDO
+              </h1>
+
+              <h1 className='text-[#c4b8e0] group-hover:text-white font-bold text-xl transition-colors duration-300'>
+                ₱ {option6?.balance.toLocaleString() ?? 0}
+              </h1>
+            </div>
           </div>
 
           <div 
-            className='savings-bg-color border-l-5 border-l-[#EA580C] rounded-lg px-7 sm:px-10 pt-5 pb-16 sm:py-5 sm:pb-0 text-[#6b5f8a] cursor-pointer'
+            className='group relative overflow-hidden savings-bg-color border-l-5 border-l-[#EA580C] rounded-lg px-7 sm:px-10 pt-5 pb-16 sm:py-5 sm:pb-0 text-[#6b5f8a] cursor-pointer'
             onClick={() => (setModalType("MariBank"), setSelectedAmount(option7.balance))}
           >
-            <h1 className='#a78bca mb-3'><FontAwesomeIcon icon={faBuildingColumns} className='me-3 text-[#EA580C]'/>MariBank</h1>
+            <div className='absolute inset-0 bg-[#EA580C] -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-in-out z-0' />
 
-            <h1 className='text-[#c4b8e0] font-bold text-xl'>₱ {option7?.balance.toLocaleString() ?? 0}</h1>
+            <div className='relative z-10'>
+              <h1 className='text-[#a78bca] group-hover:text-white mb-3 transition-colors duration-300'>
+                <FontAwesomeIcon icon={faBuildingColumns} className='me-3 text-[#EA580C] group-hover:text-white transition-colors duration-300' />
+                MariBank
+              </h1>
+
+              <h1 className='text-[#c4b8e0] group-hover:text-white font-bold text-xl transition-colors duration-300'>
+                ₱ {option7?.balance.toLocaleString() ?? 0}
+              </h1>
+            </div>
           </div>
 
           <div 
-            className='savings-bg-color border-l-5 border-l-[#00D4C6] rounded-lg px-7 sm:px-10 pt-5 pb-16 sm:py-5 sm:pb-0 text-[#6b5f8a] h-auto sm:h-39 cursor-pointer'
+            className='group relative overflow-hidden savings-bg-color border-l-5 border-l-[#00D4C6] rounded-lg px-7 sm:px-10 pt-5 pb-16 sm:py-5 sm:pb-0 text-[#6b5f8a] cursor-pointer h-auto sm:h-39'
             onClick={() => (setModalType("GoTyme"), setSelectedAmount(option8.balance))}
           >
-            <h1 className='#a78bca mb-3'><FontAwesomeIcon icon={faCircleQuestion} className='me-3 text-[#00D4C6]'/>GoTyme</h1>
+            <div className='absolute inset-0 bg-[#00D4C6] -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-in-out z-0' />
 
-            <h1 className='text-[#c4b8e0] font-bold text-xl'>₱ {option8?.balance.toLocaleString() ?? 0}</h1>
+            <div className='relative z-10'>
+              <h1 className='text-[#a78bca] group-hover:text-white mb-3 transition-colors duration-300'>
+                <FontAwesomeIcon icon={faCircleQuestion} className='me-3 text-[#00D4C6] group-hover:text-white transition-colors duration-300' />
+                GoTyme
+              </h1>
+
+              <h1 className='text-[#c4b8e0] group-hover:text-white font-bold text-xl transition-colors duration-300'>
+                ₱ {option8?.balance.toLocaleString() ?? 0}
+              </h1>
+            </div>
           </div>
 
         </section>

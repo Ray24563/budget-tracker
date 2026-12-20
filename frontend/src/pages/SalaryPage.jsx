@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { getSalaryIncome } from "../api/income";
+import { getSalaryIncome, getSalaryTotalByYear, getSalaryDistributionByYear } from "../api/income";
 import { SALARY_DISTRIBUTION } from "../constants/salaryDistibrutions";
 import { DateFormatter } from "../utils/DateFormatter.js";
 import { formatTime } from "../utils/formatTime";
@@ -16,6 +16,17 @@ export default function SalaryPage() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [currentPage, setCurrentPage] = useState(1);
   const [distributionModal, setDistributionModal] = useState(false);
+  const currentYear = new Date().getFullYear();
+  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [yearTotal, setYearTotal] = useState(null);
+  const [yearLoading, setYearLoading] = useState(true);
+  const [totalDistribution, setTotalDistribution] = useState(null);
+  const [distLoading, setDistLoading] = useState(true);
+
+  const yearOptions = Array.from(
+    { length: 4 },
+    (_, i) => currentYear - 3 + i
+  );
 
   useEffect(() => {
     const update = () => setIsMobile(window.innerWidth < 768);
@@ -44,10 +55,36 @@ export default function SalaryPage() {
     }
   }, []);
 
+  const fetchYearTotal = useCallback(async () => {
+    setYearLoading(true);
+    try {
+      const data = await getSalaryTotalByYear(selectedYear);
+      setYearTotal(data);
+    } catch (err) {
+      console.error("Failed to fetch salary total");
+    } finally {
+      setYearLoading(false);
+    }
+  }, [selectedYear]);
+
+  const fetchDistribution = useCallback(async () => {
+    setDistLoading(true);
+    try {
+      const data = await getSalaryDistributionByYear(selectedYear);
+      setTotalDistribution(data);
+    } catch (err) {
+      console.error("Failed to fetch salary distribution");
+    } finally {
+      setDistLoading(false);
+    }
+  }, [selectedYear]);
+
   useEffect(() => {
     document.title = "Salary";
     fetchSalary();
-  }, [fetchSalary]);
+    fetchYearTotal();
+    fetchDistribution();
+  }, [fetchSalary, fetchYearTotal, fetchDistribution]);
 
   // Calculate distribution for selected salary
   const calculateDistribution = (amount) => {
@@ -96,6 +133,69 @@ export default function SalaryPage() {
       </header>
 
       <main className="px-5 sm:px-15 pt-15 sm:pt-20">
+        <div className="salary-background animate-tableIn rounded-lg px-5 sm:px-10 py-5 mb-15">
+          <div className="flex flex-col-reverse sm:flex-row sm:gap-y-0 gap-y-5 justify-between items-start sm:items-center mb-4">
+            <p className="text-green-400 font-bold text-3xl sm:text-5xl block">
+              + ₱ {yearTotal?.total.toLocaleString() ?? 0} <span className="text-[#6b5f8a] font-normal tracking-wider text-xs  sm:text-sm block sm:inline-block">total salary in {selectedYear}.</span>
+            </p>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              className="bg-[#0a0818] border border-[#2e2460] text-[#e2d9f3] rounded-lg px-3 py-1 text-sm"
+            >
+              {yearOptions.map((year) => (
+                <option key={year} value={year}>{year}</option>   
+              ))}
+            </select>
+          </div>
+
+          <div className="rounded-lg py-3 mb-8">
+            <div className="flex justify-between items-center mb-2">
+              <div>
+                <p className="text-[#6b5f8a] syne-heading">
+                  Distribution
+                </p>
+              </div>
+            </div>
+
+            {distLoading ? (
+              <div className="flex justify-center"><Loader/></div>
+            ) : !totalDistribution || totalDistribution.distribution.length === 0 ? (
+                <div className="flex justify-center mt-10">
+                  <span className="text-[#6b5f8a] font-normal tracking-wider text-sm">No salary recorded for the year {selectedYear}.</span>
+                </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 gap-y-4 sm:gap-y-0 sm:grid-cols-4 gap-x-5">
+                 {totalDistribution.distribution.map((item) => {
+                      const percentage = totalDistribution.overall_total > 0
+                        ? ((item.total / totalDistribution.overall_total) * 100).toFixed(1)
+                        : 0;
+
+                      return (
+                        <div
+                          key={item.savings}
+                          className="bg-white/[0.024] border border-[rgba(167,139,250,0.07)] opacity-100 transition-all duration-300 shadow-none w-auto py-3 px-5 rounded-xl cursor-pointer"
+                        >
+                          <p className={`${(item.savings === "Maya Wallet" || item.savings === 'Maya Savings') ? 'text-[#00D3B8]' : item.savings === 'BPI' ? 'text-[#B11116]' : item.savings === 'MariBank' ? "text-[#EA580C]" : item.savings === "GoTyme" ? 'text-[#00D4C6]' : 'text-[#e2d9f3]'} text-md sm:text-lg syne-heading font-bold`}>
+                            {item.savings}
+                          </p>
+                          <p className="text-[#c084fc] font-bold py-3 text-xl sm:text-2xl">
+                            ₱ {(item.total.toLocaleString())}
+                          </p>
+                          <p className="text-[#6b5f8a] text-xs text-right">
+                            {percentage}%
+                          </p>
+                        </div>
+                      );
+                    })}
+                </div>
+              </>
+            )}
+
+          </div>
+
+        </div>
         <div className="block sm:grid grid-cols-2 gap-x-20">
 
           {/* ─── Salary List ─────────────────────────── */}
@@ -108,15 +208,15 @@ export default function SalaryPage() {
               </p>
             ) : (
               <>
-              <div className="animate-tableIn" key={currentPage}>
-                {!isMobile && (
-                  <div className="flex flex-col">
-                    {Object.entries(
-                      currentItems.reduce((groups, item) => {
-                        const date = item.date
-                        if (!groups[date]) groups[date] = []
-                        groups[date].push(item)
-                        return groups
+                <div className="animate-tableIn" key={currentPage}>
+                  {!isMobile && (
+                    <div className="flex flex-col">
+                      {Object.entries(
+                        currentItems.reduce((groups, item) => {
+                          const date = item.date
+                          if (!groups[date]) groups[date] = []
+                          groups[date].push(item)
+                          return groups
                       }, {})
                     ).map(([date, items], index, arr) => (
                       <div key={date}>
