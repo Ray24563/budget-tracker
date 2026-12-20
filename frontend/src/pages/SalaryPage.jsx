@@ -166,7 +166,7 @@ export default function SalaryPage() {
                 </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 gap-y-4 sm:gap-y-0 sm:grid-cols-4 gap-x-5">
+                <div className="grid grid-cols-1 gap-y-5 sm:grid-cols-4 gap-x-5">
                  {totalDistribution.distribution.map((item) => {
                       const percentage = totalDistribution.overall_total > 0
                         ? ((item.total / totalDistribution.overall_total) * 100).toFixed(1)
