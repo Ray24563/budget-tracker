@@ -67,7 +67,7 @@ function ExpenseInfoModal ({selectedDate, selectedSource, selectedSavings, selec
         <hr className="text-white/15 mb-7"/>
 
         <img src={Logo} className="w-10 mx-auto mb-2"/>
-        <p className='text-[#c4b8e0]/80 text-center font-bold text-[0.7em] syne-heading'>WhyHub &#169; 2026</p>
+        <p className='text-[#c4b8e0]/80 text-center font-bold text-[0.7em] syne-heading'>WhyHub &#169; 2027</p>
       </div>
     </>
   )

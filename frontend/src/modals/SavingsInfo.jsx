@@ -93,17 +93,6 @@ function SavingsInfo ({ type, selectedAmount, onClose }) {
               </div>
 
               <div className="flex justify-between mb-2">
-                <p className="syne-heading font-bold">MariBank</p>
-                <p className="text-green-400 font-bold">+ ₱ {Number((import.meta.env.VITE_MARIBANK_PERCENTAGE * selectedAmount) / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-              </div>
-                <div className="w-full h-2 bg-[#2e2460] rounded-full mb-7">
-                  <div
-                    className={`h-2 rounded-full transition-all duration-500`}
-                    style={{ width: `${import.meta.env.VITE_MARIBANK_PERCENTAGE}%`, background: '#6d28d9' }}
-                  />
-                </div>
-
-              <div className="flex justify-between mb-2">
                 <p className="syne-heading font-bold">Maya</p>
                 <p className="text-green-400 font-bold">+ ₱ {Number((import.meta.env.VITE_MAYA_PERCENTAGE * selectedAmount) / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
               </div>
@@ -153,7 +142,7 @@ function SavingsInfo ({ type, selectedAmount, onClose }) {
           <div className="flex justify-between items-center mt-3">
             <p className="syne-heading font-bold text-sm sm:text-md text-[#c4b8e0]">Salary Distribution</p>
             <p className="text-[#c084fc] font-bold text-md sm:text-lg">
-              {percentage}{title === "Wallet" ? "" : "%"}
+              {percentage}{(title === "Wallet" || title === "MariBank") ? "" : "%"}
             </p>
           </div>
 
@@ -187,7 +176,7 @@ function SavingsInfo ({ type, selectedAmount, onClose }) {
 
             <div className="mt-8">
               <img src={Logo} className="w-10 mx-auto mb-2"/>
-              <p className='text-[#c4b8e0]/80 text-center font-bold text-[0.7em] syne-heading'>WhyHub &#169; 2026</p>
+              <p className='text-[#c4b8e0]/80 text-center font-bold text-[0.7em] syne-heading'>WhyHub &#169; 2027</p>
             </div>
         </>
       )}
@@ -211,7 +200,7 @@ function SavingsInfo ({ type, selectedAmount, onClose }) {
               <hr className="text-white/15 mb-5"/>
               <div className="mt-5">
                 <img src={Logo} className="w-10 mx-auto mb-2"/>
-                <p className='text-[#c4b8e0]/80 text-center font-bold text-[0.7em] syne-heading'>WhyHub &#169; 2026</p>
+                <p className='text-[#c4b8e0]/80 text-center font-bold text-[0.7em] syne-heading'>WhyHub &#169; 2027</p>
               </div>
             </div>
           </div>

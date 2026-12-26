@@ -469,7 +469,7 @@ function Homepage ({handleLogout}){
     </main>
 
     <footer className='mt-20 px-10 py-4 text-[#6b5f8a] syne-heading border-t border-t-[#2e2460] text-xs sm:text-sm text-center'>
-      <p className='opacity-60'>Built for personal use by Bari. --- <span className='text-[#c4b8e0] font-bold'>WhyHub &#169; 2026</span></p>
+      <p className='opacity-60 tracking-wide'>Built for personal use by Bari. --- <span className='text-[#c4b8e0] font-bold'>WhyHub &#169; 2027</span></p>
     </footer>
 
     {logoutModal &&
