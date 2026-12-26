@@ -65,7 +65,7 @@ function SavingsInfo ({ type, selectedAmount, onClose }) {
   const { title, icon, description, percentage, icon_color, image } = config[type]
 
   return (
-    <div className="add-income-modal mx-3 w-75 sm:w-100 p-7 sm:p-8 rounded-lg animate-modalIn">
+    <div className="add-income-modal mx-3 w-85 sm:w-100 p-7 sm:p-8 rounded-lg animate-modalIn">
       <div className="flex justify-between items-center mb-0.5">
         <div className={`text-[${icon_color}] flex items-center gap-x-2`}>
           <FontAwesomeIcon className={`text-2xl sm:text-3xl`} icon={icon} />

@@ -20,7 +20,7 @@
 - **Transfer Money** - Move funds between your personal savings accounts.
 
 ### 💼 Salary
-- **Salary Page** - Enter the salary and let WhyHub automatically calculate how it is distributed across your savings accounts. Each savings account receives a fixed percentage of the salary, so every payday is split the same way without manual computation.
+- **Salary Page** - Enter the salary and let WhyHub automatically calculate how it is distributed across savings accounts. Each savings account receives a fixed percentage of the salary, so every payday is split the same way without manual computation.
 
 ### 📈 Analytics & Summary
 - **Dashboard** - Overview of all savings balances and overall total.

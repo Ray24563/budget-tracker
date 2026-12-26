@@ -264,7 +264,7 @@ function Homepage ({handleLogout}){
           </div>
 
            <div 
-            className='group relative overflow-hidden savings-bg-color border-l-5 border-l-[#00D3B8] rounded-lg px-7 sm:px-10 pt-5 pb-16 sm:py-5 sm:pb-0 text-[#6b5f8a] cursor-pointer'
+            className='group relative overflow-hidden savings-bg-color border-l-5 border-l-[#00D3B8] rounded-lg px-7 sm:px-10 pt-5 pb-7 sm:py-5 sm:pb-0 text-[#6b5f8a] cursor-pointer'
             onClick={() => (setModalType("Maya"), setSelectedAmount(option3.balance + option4.balance))}
           >
             <div className='absolute inset-0 bg-[#00D3B8] -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-in-out z-0' />
