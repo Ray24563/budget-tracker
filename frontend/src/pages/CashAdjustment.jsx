@@ -275,7 +275,7 @@ export default function CashAdjustmentPage() {
                               >
                                 <div>
                                   <p className="text-[#9b8ab8] text-xs">
-                                    {item.savings} · {formatTime(item.time)}
+                                    <span className={`${(item.savings === "Maya Wallet" || item.savings === "Maya Savings") ? "text-[rgb(110,231,183)]" : item.savings === "BPI" ? "text-[rgb(248,113,113)]" : item.savings === "BDO" ? "text-[rgb(96,165,250)]" : item.savings === "GoTyme" ? "text-[#00D4C6]" : item.savings === "MariBank" ? "text-[rgb(253,186,116)]" : "text-[#c084fc] font-bold syne-heading"}`}>{item.savings}</span> · {formatTime(item.time)}
                                   </p>
                                   <p className="text-[#e2d9f3] syne-heading text-md truncate w-45 font-bold mt-1">
                                     {item.note || (item.difference < 0 ? "Cash Shortage" : "Cash Overage")}

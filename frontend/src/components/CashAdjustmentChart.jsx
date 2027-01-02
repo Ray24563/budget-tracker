@@ -77,7 +77,7 @@ export default function CashAdjustmentChart() {
     <div className="bg-[#1c1640] border border-[#2e2460] rounded-lg px-8 py-6 mb-6">
       <div className="flex flex-col sm:flex-row justify-center sm:justify-between items-center sm:items-start mb-4">
         <div>
-          <h2 className="text-[#e2d9f3] syne-heading text-xl font-bold mb-1">
+          <h2 className="text-[#e2d9f3] syne-heading text-xl font-bold mb-3">
             Anomalies Recorded
           </h2>
         </div>
@@ -98,7 +98,7 @@ export default function CashAdjustmentChart() {
       ) : anomaliesLoading ? (
         <Loader/>
       ) : !hasData ? (
-        <p className="text-[#6b5f8a] text-sm">No anomalies recorded in {anomaliesYear}.</p>
+        <p className="text-[#6b5f8a] text-sm text-center">No anomalies recorded in {anomaliesYear}.</p>
       ) : (
         <>
           <div className="overflow-x-auto md:overflow-visible">

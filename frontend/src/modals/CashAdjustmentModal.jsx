@@ -102,7 +102,7 @@ export default function CashAdjustmentModal({ setAdjustmentModal, onSuccess }) {
               <DatePicker
                 selected={date}
                 onChange={(date) => setDate(date)}
-                className="border rounded-lg ps-5 pe-10 py-2.5 text-[#e2d9f3] bg-[#0a0818] border-[#2e2460] text-sm cursor-pointer w-79 mb-3"
+                className="border rounded-lg ps-5 pe-10 py-2.5 text-[#e2d9f3] bg-[#0a0818] border-[#2e2460] text-sm cursor-pointer w-63 sm:w-79 mb-3"
               />
           </div>
 
@@ -120,8 +120,8 @@ export default function CashAdjustmentModal({ setAdjustmentModal, onSuccess }) {
 
         <div className="bg-[#1c1640] border border-[#2e2460] rounded-lg px-4 py-3 mb-4">
           <p className="text-[#6b5f8a] text-xs">System balance</p>
-          <p className="text-[#e2d9f3] font-bold text-xl">
-            {expected === null ? "Loading..." : `₱${expected.toLocaleString()}`}
+          <p className="text-[#c084fc]  font-bold text-xl">
+            {expected === null ? "Loading..." : `₱ ${expected.toLocaleString()}`}
           </p>
         </div>
 
@@ -178,14 +178,14 @@ export default function CashAdjustmentModal({ setAdjustmentModal, onSuccess }) {
            <button
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className="w-full py-2 rounded-lg expenses-button-background font-semibold text-sm disabled:opacity-50"
+            className="w-full px-2 py-2 rounded-lg expenses-button-background font-semibold text-sm disabled:opacity-50"
            >
-            {loading ? "Saving..." : "Record Adjustment"}
+            {loading ? "Saving..." : "Submit"}
           </button>
 
           <button
             onClick={() => setAdjustmentModal(false)}
-            className="w-full py-2 rounded-lg border border-[#2e2460] text-[#e2d9f3] text-sm cursor-pointer"
+            className="w-full px-2 py-2 rounded-lg border border-[#2e2460] text-[#e2d9f3] text-sm cursor-pointer"
           >
             Cancel
           </button>
