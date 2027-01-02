@@ -7,6 +7,7 @@ import { use, useState } from "react";
 function SavingsInfo ({ type, selectedAmount, onClose }) {
   const [calculateDistribution, setCalculateDistribution] = useState(false);
   const [showQR, setShowQR] = useState(false);
+  const currentYear = new Date().getFullYear();
   const config = {
 
     Wallet: {
@@ -200,7 +201,7 @@ function SavingsInfo ({ type, selectedAmount, onClose }) {
               <hr className="text-white/15 mb-5"/>
               <div className="mt-5">
                 <img src={Logo} className="w-10 mx-auto mb-2"/>
-                <p className='text-[#c4b8e0]/80 text-center font-bold text-[0.7em] syne-heading'>WhyHub &#169; 2027</p>
+                <p className='text-[#c4b8e0]/80 text-center font-bold text-[0.7em] syne-heading'>WhyHub &#169; {currentYear}</p>
               </div>
             </div>
           </div>

@@ -107,7 +107,7 @@ function InterestChart() {
           <Loader/>
         </div>
       ) : data.length === 0 ? (
-        <p className="text-[#6b5f8a] text-sm">
+        <p className="text-[#6b5f8a] text-sm text-center">
           No interest records found for {selectedYear}.
           Add income with "Interest" in the description.
         </p>

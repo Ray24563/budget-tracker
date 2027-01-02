@@ -59,3 +59,17 @@ class FutureExpense(Base):
     source = Column(String, nullable=False)
     savings = Column(String, nullable=False)
     amount = Column(Float, nullable=False)
+
+class CashAdjustment(Base):
+    __tablename__ = "cash_adjustments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    date = Column(Date, nullable=False)
+    time = Column(Time, nullable=True)
+    savings = Column(String, nullable=False)
+
+    expected_amount = Column(Float, nullable=False)   # system balance at count time
+    counted_amount = Column(Float, nullable=False)    # cash you physically counted
+    difference = Column(Float, nullable=False)        # counted - expected (negative = shortage)
+
+    note = Column(String, nullable=True)

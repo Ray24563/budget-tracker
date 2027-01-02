@@ -1,6 +1,6 @@
 import Logo from '../assets/images/logo.png'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {faCreditCard, faRightFromBracket, faArrowRightArrowLeft, faClipboardList, faChartLine, faArrowTrendUp, faArrowTrendDown, faWallet, faM, faCircleQuestion, faListCheck, faListOl, faArrowRotateLeft, faBuildingColumns, faMoneyBill, faQuestionCircle} from '@fortawesome/free-solid-svg-icons'
+import {faCreditCard, faRightFromBracket, faArrowRightArrowLeft, faClipboardList, faChartLine, faArrowTrendUp, faArrowTrendDown, faWallet, faM, faCircleQuestion, faListCheck, faListOl, faArrowRotateLeft, faBuildingColumns, faMoneyBill, faScaleBalanced, faUpDown} from '@fortawesome/free-solid-svg-icons'
 import FadeIn from '../components/FadeIn'
 import DayTime from '../components/DayTime.jsx'
 import { useState, useEffect, useCallback } from 'react'
@@ -19,6 +19,8 @@ import SavingsInfo from '../modals/SavingsInfo.jsx'
 import TopSavings from '../components/TopSavings.jsx'
 import MonthlyIncomeGraph from '../components/MonthlyIncomeGraph.jsx'
 import InterestChart from '../components/InterestChart.jsx'
+import CashAdjustmentChart from '../components/CashAdjustmentChart.jsx'
+import CashAdjustmentModal from '../modals/CashAdjustmentModal.jsx'
 
 const DEFAULT_SUMMARY = {
   savings_breakdown: [
@@ -41,6 +43,7 @@ function Homepage ({handleLogout}){
   const [addIncomeModal, setAddIncomeModal] = useState(false);
   const [addExpenseModal, setAddExpenseModal] = useState(false);
   const [transMoneyModal, setTransMoneyModal] = useState(false);
+  const [adjustmentModal, setAdjustmentModal] = useState(false)
   const [summary, setSummary] = useState(DEFAULT_SUMMARY);
   const [loading, setLoading] = useState(true);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -49,6 +52,7 @@ function Homepage ({handleLogout}){
   const [selectedAmount, setSelectedAmount] = useState(null);
   const [topDashboard, setTopDashboard] = useState(false);
   const [monthlyIncome, setMonthlyIncome] = useState(false);
+  const currentYear = new Date().getFullYear();
 
   useEffect(() => {
     const update = () => setIsMobile(window.innerWidth < 768)
@@ -173,16 +177,23 @@ function Homepage ({handleLogout}){
 
                 <button 
                   className='bg-transparent border border-[#3b2d6a] text-[#c4b8e0] py-3 ps-5 w-full text-left rounded-md mb-5 hover:bg-[#1c1640] hover:border-[#4c2f8f] cursor-pointer transition-all duration-500 text-sm sm:text-md'
+                  onClick={navigateToSalaryPage}
+                >
+                  <FontAwesomeIcon icon={faMoneyBill} className='me-3'/>Salary List
+                </button>
+
+                <button 
+                  className='bg-transparent border border-[#3b2d6a] text-[#c4b8e0] py-3 ps-5 w-full text-left rounded-md mb-5 hover:bg-[#1c1640] hover:border-[#4c2f8f] cursor-pointer transition-all duration-500 text-sm sm:text-md'
                   onClick={navigateToTransferMoneyPage}
                 >
                   <FontAwesomeIcon icon={faArrowRotateLeft} className='me-3'/>Money Transfer History
                 </button>
 
-                <button 
+                <button
                   className='bg-transparent border border-[#3b2d6a] text-[#c4b8e0] py-3 ps-5 w-full text-left rounded-md mb-5 hover:bg-[#1c1640] hover:border-[#4c2f8f] cursor-pointer transition-all duration-500 text-sm sm:text-md'
-                  onClick={navigateToSalaryPage}
+                  onClick={() => navigate('/cash-adjustment')}
                 >
-                  <FontAwesomeIcon icon={faMoneyBill} className='me-3'/>Salary
+                  <FontAwesomeIcon icon={faScaleBalanced} className='me-3'/>Adjustment History
                 </button>
                 
                 <button 
@@ -201,6 +212,13 @@ function Homepage ({handleLogout}){
                 onClick={() => (setTransMoneyModal(true), setIsPanelOpen(false))}
                 >
                   <FontAwesomeIcon icon={faArrowRightArrowLeft} className='me-3'/>Transfer Money
+                </button>
+
+                <button 
+                  className='bg-transparent border border-[#3b2d6a] text-[#c4b8e0] py-3 ps-5 w-full text-left rounded-md mb-5 hover:bg-[rgb(28,22,64)] hover:border-[#4c2f8f] cursor-pointer transition-all duration-500 text-sm sm:text-md'
+                onClick={() => setAdjustmentModal(true)}
+                >
+                  <FontAwesomeIcon icon={faUpDown} className='me-3'/>Adjustment
                 </button>
 
                 <button 
@@ -434,6 +452,12 @@ function Homepage ({handleLogout}){
         </section>
       </FadeIn>
 
+     <FadeIn>
+      <section className='mt-15 mb-20'>
+        <CashAdjustmentChart/>
+      </section>
+    </FadeIn>
+
       <FadeIn>
         <h2 className='text-[#6b5f8a] syne-heading mt-7 mb-3'>Recent Transaction</h2>
         <section className='grid grid-cols-1 sm:grid-cols-2 gap-x-0 gap-y-7 sm:gap-y-0 sm:gap-x-5'>
@@ -469,7 +493,7 @@ function Homepage ({handleLogout}){
     </main>
 
     <footer className='mt-20 px-10 py-4 text-[#6b5f8a] syne-heading border-t border-t-[#2e2460] text-xs sm:text-sm text-center'>
-      <p className='opacity-60 tracking-wide'>Built for personal use by Bari. --- <span className='text-[#c4b8e0] font-bold'>WhyHub &#169; 2027</span></p>
+      <p className='opacity-60 tracking-wide'>Built for personal use by Bari. --- <span className='text-[#c4b8e0] font-bold'>WhyHub &#169; {currentYear}</span></p>
     </footer>
 
     {logoutModal &&
@@ -516,6 +540,15 @@ function Homepage ({handleLogout}){
           type={modalType}
           selectedAmount={selectedAmount}
           onClose={() => setModalType(null)}
+        />
+      </div>
+    }
+
+    {adjustmentModal &&
+      <div className="fixed inset-0 z-50 backdrop-blur-md bg-black/20 flex flex-col items-center justify-center animate-backdropIn">
+        <CashAdjustmentModal 
+          onSuccess={fetchSummary} 
+          setAdjustmentModal={setAdjustmentModal}
         />
       </div>
     }

@@ -133,3 +133,47 @@ class FutureSummaryResponse(BaseModel):
     overall_future_income: float
     overall_future_expenses: float
     overall_projected_balance: float
+
+# ─── Cash Adjustment ──────────────────────────────────────
+class CashAdjustmentCreate(BaseModel):
+    savings: str
+    expected_amount: float     # the balance shown when the modal opened
+    counted_amount: float
+    note: Optional[str] = None
+
+class CashAdjustmentResponse(BaseModel):
+    id: int
+    date: date_type
+    time: Optional[time_type] = None
+    savings: str
+    expected_amount: float
+    counted_amount: float
+    difference: float
+    note: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+class CashAdjustmentSummary(BaseModel):
+    count: int
+    total_shortage: float
+    total_overage: float
+    net: float
+
+class CashAdjustmentMonth(BaseModel):
+    month: str
+    shortage: float
+    overage: float
+
+class CashAdjustmentBySavings(BaseModel):
+    savings: str
+    shortage: float
+    overage: float
+    count: int
+
+class CashAdjustmentsResponse(BaseModel):
+    year: int
+    summary: CashAdjustmentSummary
+    monthly: List[CashAdjustmentMonth]
+    by_savings: List[CashAdjustmentBySavings]
+    entries: List[CashAdjustmentResponse]

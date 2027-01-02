@@ -9,6 +9,7 @@ import TransferMoneyPage from './pages/TransferMoneyPage';
 import FuturePage from './pages/FuturePage';
 import LoanPage from './pages/LoanPage';
 import SalaryPage from './pages/SalaryPage';
+import CashAdjustmentPage from './pages/CashAdjustment';
 
 function App() {
   // Check if a token already exists (user already logged in)
@@ -42,6 +43,7 @@ function App() {
           <Route path="/future" element={<FuturePage/>}/>
           <Route path="/loans" element={<LoanPage/>}/>
           <Route path="/salary" element={<SalaryPage />} />
+          <Route path="/cash-adjustment" element={<CashAdjustmentPage />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </BrowserRouter>

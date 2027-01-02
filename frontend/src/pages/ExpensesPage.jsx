@@ -108,7 +108,7 @@ export default function ExpensePage() {
       <header className="px-5 sm:px-20 pt-15 sm:pt-20">
         <div className="flex">
           <h1 
-          className="text-[#e2d9f3] syne-heading text-5xl text-[1.8em] sm:text-5xl font-bold cursor-pointer"
+          className="text-[#e2d9f3] syne-heading sm:text-5xl text-[1.8em] font-bold cursor-pointer"
           onClick={navigateToHomepage}
           >
             <FontAwesomeIcon icon={faArrowTrendDown} className="me-3 text-[#6b5f8a]"/> List of Expenses

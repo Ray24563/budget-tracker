@@ -5,6 +5,7 @@ import Logo from '../assets/images/logo.png'
 import { formatTime } from "../utils/formatTime"
 
 function IncomeInfoModal ({selectedDate, selectedSource, selectedSavings, selectedAmount, selectedID, setConfirmationModal, setInfoModal, selectedTime}) {
+  const currentYear = new Date().getFullYear();
   return(
     <>
       <div className='add-income-modal mx-3 w-auto p-7 sm:p-10 rounded-lg animate-modalIn'>
@@ -64,7 +65,7 @@ function IncomeInfoModal ({selectedDate, selectedSource, selectedSavings, select
         <hr className="text-white/15 mb-7"/>
 
         <img src={Logo} className="w-10 mx-auto mb-2"/>
-        <p className='text-[#c4b8e0]/80 text-center font-bold text-[0.7em] syne-heading'>WhyHub &#169; 2027</p>
+        <p className='text-[#c4b8e0]/80 text-center font-bold text-[0.7em] syne-heading'>WhyHub &#169; {currentYear}</p>
       </div>
     </>
   )

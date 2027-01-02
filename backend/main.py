@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine, Base
-from routers import login, income, expenses, summary, transfer, future
+from routers import login, income, expenses, summary, transfer, future, cash_adjustments
 
 app = FastAPI()
 
@@ -21,3 +21,4 @@ app.include_router(expenses.router)
 app.include_router(summary.router)
 app.include_router(transfer.router)
 app.include_router(future.router)
+app.include_router(cash_adjustments.router)
