@@ -1,6 +1,6 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from "recharts";
 import { useState, useEffect } from "react";
-import { getCashAdjustments } from "../api/cashAdjustment";
+import { getMonthlyCashAdjustments } from "../api/cashAdjustment";
 import Loader from "./Loader";
 import useTickFormatter from "../constants/UseTickFormatter";
 import useTickSize from "../constants/UseTickSize";
@@ -51,7 +51,7 @@ export default function CashAdjustmentChart() {
     const loadAnomalies = async () => {
       setAnomaliesLoading(true);
       try {
-        const res = await getCashAdjustments(anomaliesYear);
+        const res = await getMonthlyCashAdjustments(anomaliesYear);
         setAnomaliesData(res);
         setAnomaliesError("");
       } catch {

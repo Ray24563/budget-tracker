@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback, use } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faScaleBalanced, faCalendar, faWallet, faCreditCard, faM, faBuildingColumns, faCircleQuestion} from "@fortawesome/free-solid-svg-icons";
-import { getCashAdjustments, deleteCashAdjustment } from "../api/cashAdjustment";
+import { faScaleBalanced, faCalendar, faWallet, faCreditCard, faM, faBuildingColumns, faCircleQuestion } from "@fortawesome/free-solid-svg-icons";
+import { getAllCashAdjustments, deleteCashAdjustment } from "../api/cashAdjustment";
 import { DateFormatter } from "../utils/DateFormatter";
 import { formatTime } from "../utils/formatTime";
 import AdjustmentInfo from "../modals/AdjustmentInfo";
@@ -44,34 +44,48 @@ const getSavingsIcon = (savings) => {
 
 export default function CashAdjustmentPage() {
   const navigate = useNavigate();
-  const currentYear = new Date().getFullYear();
 
-  const [year, setYear] = useState(currentYear);
-  const [data, setData] = useState(null);
+  const [selectedMonth, setSelectedMonth] = useState("all");
+  const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showModal, setShowModal] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 7;
-  const entries = data?.entries ?? [];
-  const totalPages = Math.max(1, Math.ceil(entries.length / itemsPerPage));
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const currentItems = entries.slice(startIndex, startIndex + itemsPerPage);
-  const visiblePages = getVisiblePages(currentPage, totalPages);
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedSource, setSelectedSource] = useState(null);
   const [selectedSavings, setSelectedSavings] = useState(null);
   const [expectedAmount, setExpectedAmount] = useState(null);
   const [countedAmount, setCountedAmount] = useState(null);
-  const [selectedDifference, setSelectedDifference] = useState(null)
+  const [selectedDifference, setSelectedDifference] = useState(null);
   const [selectedID, setSelectedID] = useState(null);
   const [selectedNote, setSelectedNote] = useState(null);
   const [selectedTime, setSelectedTime] = useState(null);
   const [infoModal, setInfoModal] = useState(false);
   const [confirmationModal, setConfirmationModal] = useState(false);
 
-  const yearOptions = Array.from({ length: 4 }, (_, i) => currentYear - 3 + i);
+  const itemsPerPage = 7;
+
+  // Build month options like "January 2027", "December 2026" sorted newest-first
+  const monthOptions = [...new Set(data.map((item) => item.date.slice(0, 7)))]
+    .sort((a, b) => b.localeCompare(a))
+    .map((key) => {
+      const [y, m] = key.split("-").map(Number);
+      const label = new Date(y, m - 1, 1).toLocaleString("en-US", {
+        month: "long",
+        year: "numeric",
+      });
+      return { value: key, label };
+    });
+
+  const entries =
+    selectedMonth === "all"
+      ? data
+      : data.filter((item) => item.date.startsWith(selectedMonth));
+
+  const totalPages = Math.max(1, Math.ceil(entries.length / itemsPerPage));
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentItems = entries.slice(startIndex, startIndex + itemsPerPage);
+  const visiblePages = getVisiblePages(currentPage, totalPages);
 
   useEffect(() => {
     const update = () => setIsMobile(window.innerWidth < 768);
@@ -81,25 +95,22 @@ export default function CashAdjustmentPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [year]);
+  }, [selectedMonth]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      setData(await getCashAdjustments(year));
+      setData(await getAllCashAdjustments());
       setError("");
     } catch {
       setError("Failed to load cash adjustments.");
     } finally {
       setLoading(false);
     }
-  }, [year]);
-
-  useEffect(() => {
-    document.title = "Cash Adjustment";
   }, []);
 
   useEffect(() => {
+    document.title = "Cash Adjustment";
     fetchData();
   }, [fetchData]);
 
@@ -135,14 +146,15 @@ export default function CashAdjustmentPage() {
       <main className="mx-5 sm:mx-20 mt-10">
         {/* Controls */}
         <div className="flex gap-x-5 items-center justify-end mb-6">
-          <p className="syne-heading text-[#e2d9f3] sm:text-lg text-sm">Filter Year:</p>
+          <p className="syne-heading text-[#e2d9f3] sm:text-lg text-sm">Filter Month:</p>
           <select
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
             className="bg-[#0a0818] border border-[#2e2460] text-[#e2d9f3] rounded-lg px-3 py-2 text-sm"
           >
-            {yearOptions.map((y) => (
-              <option key={y} value={y}>{y}</option>
+            <option value="all">All</option>
+            {monthOptions.map((m) => (
+              <option key={m.value} value={m.value}>{m.label}</option>
             ))}
           </select>
         </div>
@@ -151,10 +163,10 @@ export default function CashAdjustmentPage() {
 
         {loading ? (
           <p className="text-[#6b5f8a]">Loading...</p>
-        ) : data && (
+        ) : (
           <>
             {entries.length === 0 ? (
-              <p className="text-[#6b5f8a]">No cash adjustments in {year}.</p>
+              <p className="text-[#6b5f8a]">No cash adjustments found.</p>
             ) : (
               <>
                 <div className="animate-tableIn" key={currentPage}>
@@ -162,8 +174,7 @@ export default function CashAdjustmentPage() {
                   {!isMobile && (
                     <div className="flex flex-col">
                       {groupedItems.map(([date, items], index, arr) => (
-                        <div 
-                          key={date} className="flex flex-col">
+                        <div key={date} className="flex flex-col">
                           <div className="flex gap-x-5">
                             <div className="flex flex-col items-center">
                               <div className="w-10 h-10 rounded-full border border-[#3b2d6a] bg-[#1c1640] flex items-center justify-center">
@@ -192,7 +203,7 @@ export default function CashAdjustmentPage() {
                                     setSelectedSource(item.source),
                                     setSelectedSavings(item.savings),
                                     setSelectedTime(item.time)
-                                  )}  
+                                  )}
                                   className="flex items-center justify-between bg-white/[0.024] border border-[rgba(167,139,250,0.07)] w-full pt-4 pb-5 px-5 mb-7 rounded-xl cursor-pointer"
                                 >
                                   <div className="flex items-center">
@@ -259,7 +270,7 @@ export default function CashAdjustmentPage() {
                                   setSelectedSource(item.source),
                                   setSelectedSavings(item.savings),
                                   setSelectedTime(item.time)
-                                )}  
+                                )}
                                 className="flex justify-between items-center px-2"
                               >
                                 <div>
@@ -350,8 +361,8 @@ export default function CashAdjustmentPage() {
         )}
       </main>
 
-      {infoModal &&
-        <div 
+      {infoModal && (
+        <div
           className="fixed inset-0 z-50 backdrop-blur-md bg-black/20 flex flex-col items-center justify-center animate-backdropIn"
           onClick={() => setInfoModal(false)}
         >
@@ -369,8 +380,8 @@ export default function CashAdjustmentPage() {
             selectedDifference={selectedDifference}
             handleDelete={handleDelete}
           />
-        </div> 
-      }
+        </div>
+      )}
     </>
   );
 }

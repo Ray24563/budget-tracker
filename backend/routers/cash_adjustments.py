@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, extract
 from datetime import datetime
-from typing import Optional
+from typing import List
 import pytz
 
 from database import get_db
@@ -64,7 +64,7 @@ def add_cash_adjustment(request: CashAdjustmentCreate, db: Session = Depends(get
     now = datetime.now(PHT)
 
     record = CashAdjustment(
-        date=now.date(),
+        date=request.date or now.date(),
         time=now.time().replace(microsecond=0),
         savings=request.savings,
         expected_amount=expected_cents / 100,
@@ -79,11 +79,20 @@ def add_cash_adjustment(request: CashAdjustmentCreate, db: Session = Depends(get
     return record
 
 
-# ─── Entries + Stats For A Year ───────────────────────────
-@router.get("/cash-adjustments", response_model=CashAdjustmentsResponse)
-def get_cash_adjustments(year: Optional[int] = None, db: Session = Depends(get_db)):
+# ─── Get All Cash Adjustments (All Years) ─────────────────
+@router.get("/cash-adjustments", response_model=List[CashAdjustmentResponse])
+def get_all_cash_adjustments(db: Session = Depends(get_db)):
 
-    year = year or datetime.now(PHT).year
+    records = db.query(CashAdjustment)\
+                .order_by(desc(CashAdjustment.date), desc(CashAdjustment.id))\
+                .all()
+
+    return records
+
+
+# ─── Monthly Stats & Entries For A Year ───────────────────
+@router.get("/cash-adjustments/monthly/{year}", response_model=CashAdjustmentsResponse)
+def get_monthly_cash_adjustments(year: int, db: Session = Depends(get_db)):
 
     records = db.query(CashAdjustment)\
                 .filter(extract("year", CashAdjustment.date) == year)\

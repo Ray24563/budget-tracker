@@ -4,11 +4,15 @@ import { addCashAdjustment } from "../api/cashAdjustment";
 import { SAVINGS_OPTIONS } from "../constants/savings";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUpDown } from "@fortawesome/free-solid-svg-icons";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import { formatDateLocal } from "../utils/DateFormatter";
 
 const inputClass =
   "w-full border rounded-lg ps-3 py-2 text-[#e2d9f3] bg-[#0a0818] border-[#2e2460] text-sm";
 
 export default function CashAdjustmentModal({ setAdjustmentModal, onSuccess }) {
+  const [date, setDate] = useState(new Date());
   const [balances, setBalances] = useState(null);
   const [savings, setSavings] = useState(SAVINGS_OPTIONS[0]);
   const [deduct, setDeduct] = useState("");
@@ -66,6 +70,7 @@ export default function CashAdjustmentModal({ setAdjustmentModal, onSuccess }) {
     setLoading(true);
     try {
       await addCashAdjustment({
+        date: formatDateLocal(date),
         savings,
         expected_amount: expected,
         counted_amount: countedCents / 100,
@@ -92,7 +97,16 @@ export default function CashAdjustmentModal({ setAdjustmentModal, onSuccess }) {
 
       <form>
         <div className="mb-4">
-          <label className="text-[#6b5f8a] text-sm block mb-2">Savings</label>
+          <div>
+            <label className='text-[#e2d9f3] syne-heading mb-2 block'>Date</label>
+              <DatePicker
+                selected={date}
+                onChange={(date) => setDate(date)}
+                className="border rounded-lg ps-5 pe-10 py-2.5 text-[#e2d9f3] bg-[#0a0818] border-[#2e2460] text-sm cursor-pointer w-79 mb-3"
+              />
+          </div>
+
+          <label className="text-[#e2d9f3] text-sm block mb-2">Savings</label>
           <select
             value={savings}
             onChange={(e) => setSavings(e.target.value)}
@@ -112,7 +126,7 @@ export default function CashAdjustmentModal({ setAdjustmentModal, onSuccess }) {
         </div>
 
         <div className="mb-4">
-          <label className="text-[#6b5f8a] text-sm block mb-2">
+          <label className="text-[#e2d9f3] text-sm block mb-2">
             Amount to be deducted
           </label>
           <input
@@ -146,8 +160,8 @@ export default function CashAdjustmentModal({ setAdjustmentModal, onSuccess }) {
         </div>
 
         <div className="mb-6">
-          <label className="text-[#6b5f8a] text-sm block mb-2">
-            Note <span className="text-[#3b2d6a] ml-1">(optional)</span>
+          <label className="text-[#e2d9f3] text-sm block mb-2">
+            Note <span className="text-[#6b5f8a] ml-1">(optional)</span>
           </label>
           <input
             type="text"
@@ -168,7 +182,7 @@ export default function CashAdjustmentModal({ setAdjustmentModal, onSuccess }) {
            >
             {loading ? "Saving..." : "Record Adjustment"}
           </button>
-          
+
           <button
             onClick={() => setAdjustmentModal(false)}
             className="w-full py-2 rounded-lg border border-[#2e2460] text-[#e2d9f3] text-sm cursor-pointer"

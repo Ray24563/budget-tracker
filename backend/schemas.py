@@ -136,6 +136,7 @@ class FutureSummaryResponse(BaseModel):
 
 # ─── Cash Adjustment ──────────────────────────────────────
 class CashAdjustmentCreate(BaseModel):
+    date: date_type
     savings: str
     expected_amount: float     # the balance shown when the modal opened
     counted_amount: float
